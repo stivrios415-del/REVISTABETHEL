@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revista Bethel | Edición de Lujo</title>
+    
+    <link rel="preload" as="image" href="logo.jpeg" fetchpriority="high">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 50:'#fdfbf2', 100:'#f9f3d5', 500:'#D4AF37', 600:'#B8860B' }
+                    },
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans:  ['Jost', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family:'Jost',sans-serif; background:#fff; overflow-x:hidden; color:#1a1a1a; }
+
+        #scroll-bar {
+            position:fixed; top:0; left:0; height:3px; width:0%;
+            background:linear-gradient(90deg,#D4AF37,#f9f3d5,#D4AF37);
+            z-index:9999; transition:width .1s linear;
+        }
+
+        .perspective-container { perspective:1000px; }
+        .logo-3d-move { transition:box-shadow .5s; transform-style:preserve-3d; will-change:transform; }
+        .logo-3d-move:hover { box-shadow:0 45px 65px -20px rgba(212,175,55,.3); }
+
+        .logo-circle {
+            width:70px; height:70px; overflow:hidden; border-radius:50%;
+            border:2px solid #D4AF37; display:flex; align-items:center;
+            justify-content:center; background:white; flex-shrink:0;
+        }
+        .logo-circle img { width:210%; max-width:none; position:relative; left:-4px; }
+
+        /* ── Tabs ── */
+        .tab-btn {
+            padding:10px 28px; border:2px solid rgba(212,175,55,.3); border-radius:999px;
+            font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase;
+            color:#64748b; cursor:pointer; transition:all .3s; background:white;
+        }
+        .tab-btn:hover  { border-color:#D4AF37; color:#B8860B; }
+        .tab-btn.active { background:#D4AF37; border-color:#D4AF37; color:white; }
+
+        /* ── Album grid ── */
+        .album-grid {
+            display:grid;
+            grid-template-columns:repeat(2,1fr);
+            gap:16px;
+        }
+        @media (min-width:640px)  { .album-grid { grid-template-columns:repeat(3,1fr); } }
+        @media (min-width:1024px) { .album-grid { grid-template-columns:repeat(4,1fr); } }
+
+        .album-card {
+            position:relative; border-radius:14px; overflow:hidden;
+            cursor:pointer; aspect-ratio:3/4; background:#f1f1f1;
+            box-shadow:0 4px 20px rgba(0,0,0,.08);
+            transition:transform .4s, box-shadow .4s;
+        }
+        .album-card:hover { transform:translateY(-6px); box-shadow:0 16px 40px rgba(212,175,55,.2); }
+        .album-card img { width:100%; height:100%; object-fit:cover; transition:transform .6s; }
+        .album-card:hover img { transform:scale(1.07); }
+
+        .album-card-overlay {
+            position:absolute; inset:0;
+            background:linear-gradient(to top,rgba(10,10,20,.85) 0%,rgba(10,10,20,.05) 55%,transparent 100%);
+            display:flex; flex-direction:column; justify-content:flex-end; padding:16px;
+        }
+        .album-card-title {
+            color:white; font-family:'Cormorant Garamond',serif;
+            font-size:15px; font-style:italic; line-height:1.3; margin-bottom:6px;
+        }
+        .album-card-meta { display:flex; align-items:center; justify-content:space-between; }
+        .album-card-count { font-size:9px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.55); }
+        .album-card-btn {
+            background:rgba(212,175,55,.9); color:white; font-size:9px; font-weight:700;
+            letter-spacing:.15em; text-transform:uppercase; padding:4px 12px; border-radius:999px;
+            opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s;
+        }
+        .album-card:hover .album-card-btn { opacity:1; transform:translateY(0); }
+
+        .album-featured { grid-column:span 2; aspect-ratio:16/9; }
+
+        .section-panel { display:none; }
+        .section-panel.active { display:block; }
+
+        /* ══ Modal ══ */
+        #gallery-modal { display:none; z-index:9999; backdrop-filter:blur(14px); }
+
+        .masonry-grid { columns:2; column-gap:12px; }
+        @media (min-width:640px)  { .masonry-grid { columns:3; } }
+        @media (min-width:1024px) { .masonry-grid { columns:4; } }
+
+        .masonry-item {
+            break-inside:avoid; margin-bottom:12px;
+            overflow:hidden; border-radius:10px; cursor:pointer; position:relative;
+        }
+        .masonry-item img { width:100%; display:block; transition:transform .45s, filter .3s; border-radius:10px; }
+        .masonry-item:hover img { transform:scale(1.04); filter:brightness(.82); }
+        .masonry-item::after {
+            content:'⊕'; position:absolute; inset:0; display:flex;
+            align-items:center; justify-content:center;
+            color:white; font-size:2rem; opacity:0; transition:opacity .3s;
+        }
+        .masonry-item:hover::after { opacity:1; }
+
+        .modal-cover-wrap { position:relative; overflow:hidden; border-radius:16px; }
+        .modal-cover-wrap img { width:100%; height:400px; object-fit:cover; transition:transform .7s; }
+        .modal-cover-wrap:hover img { transform:scale(1.03); }
+        .cover-caption {
+            position:absolute; bottom:0; left:0; right:0; padding:28px 28px 24px;
+            background:linear-gradient(to top,rgba(10,10,20,.75) 0%,transparent 100%);
+        }
+
+        .divider-gold { display:flex; align-items:center; gap:16px; margin:28px 0 20px; }
+        .divider-gold span { flex:1; height:1px; background:rgba(212,175,55,.3); }
+        .divider-gold i { color:#D4AF37; font-size:18px; font-style:normal; }
+
+        /* ── Lightbox ── */
+        #lightbox {
+            position:fixed; inset:0; background:rgba(0,0,0,.96);
+            z-index:99999; display:none; align-items:center; justify-content:center; padding:20px;
+        }
+        #lightbox.open { display:flex; }
+        #lightbox-img { max-width:100%; max-height:90vh; object-fit:contain; border-radius:10px; box-shadow:0 30px 80px rgba(0,0,0,.8); }
+        .lb-nav {
+            position:absolute; top:50%; transform:translateY(-50%);
+            background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+            color:white; width:48px; height:48px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            cursor:pointer; transition:background .2s, border-color .2s; backdrop-filter:blur(6px);
+        }
+        .lb-nav:hover { background:rgba(212,175,55,.3); border-color:#D4AF37; }
+        #lb-prev { left:16px; } #lb-next { right:16px; }
+        #lb-counter {
+            position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
+            color:rgba(255,255,255,.5); font-size:11px; letter-spacing:.2em; font-weight:600; text-transform:uppercase;
+        }
+
+        .team-card {
+            background:white; border:1px solid rgba(212,175,55,.2);
+            border-radius:16px; overflow:hidden; transition:transform .3s, box-shadow .3s;
+        }
+        .team-card:hover { transform:translateY(-6px); box-shadow:0 20px 40px rgba(212,175,55,.15); }
+
+        .edition-stamp {
+            border:2px solid rgba(212,175,55,.6); border-radius:50%;
+            width:90px; height:90px; display:flex; flex-direction:column;
+            align-items:center; justify-content:center; position:absolute; top:120px; right:40px;
+        }
+        @media (max-width:768px) { .edition-stamp { display:none; } }
+
+        /* ══ CALENDARIO ESCOLAR ══ */
+        .cal-month-nav {
+            display:flex; align-items:center; gap:12px;
+        }
+        .cal-nav-btn {
+            width:40px; height:40px; border-radius:50%;
+            border:2px solid rgba(212,175,55,.3);
+            background:white; color:#B8860B; cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            transition:all .3s; flex-shrink:0;
+        }
+        .cal-nav-btn:hover { background:#D4AF37; border-color:#D4AF37; color:white; }
+
+        .cal-grid {
+            display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+        }
+        .cal-day-header {
+            text-align:center; font-size:10px; font-weight:700;
+            letter-spacing:.15em; text-transform:uppercase; color:#94a3b8;
+            padding:8px 0;
+        }
+        .cal-day {
+            aspect-ratio:1; border-radius:10px; display:flex; align-items:center;
+            justify-content:center; font-size:13px; font-weight:500;
+            cursor:default; transition:all .25s; position:relative;
+            color:#475569;
+        }
+        .cal-day.other-month { color:#cbd5e1; }
+        .cal-day.today {
+            background:#D4AF37; color:white; font-weight:700;
+            box-shadow:0 4px 14px rgba(212,175,55,.4);
+        }
+        .cal-day.has-event {
+            cursor:pointer; font-weight:700; color:#1e293b;
+        }
+        .cal-day.has-event:hover { background:#fdf8e7; transform:scale(1.08); }
+        .cal-day.has-event::after {
+            content:''; position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
+            width:5px; height:5px; border-radius:50%; background:#D4AF37;
+        }
+        .cal-day.today::after { background:white; }
+
+        .event-dot-strip {
+            display:flex; gap:3px; position:absolute; bottom:3px; left:50%; transform:translateX(-50%);
+        }
+        .event-dot-strip span {
+            width:4px; height:4px; border-radius:50%;
+        }
+
+        .cal-event-card {
+            border-left:3px solid #D4AF37; background:#fdfbf2;
+            border-radius:0 10px 10px 0; padding:12px 16px;
+            transition:transform .2s, box-shadow .2s;
+        }
+        .cal-event-card:hover { transform:translateX(4px); box-shadow:4px 4px 20px rgba(212,175,55,.15); }
+
+        .cal-legend-dot {
+            width:10px; height:10px; border-radius:50%; flex-shrink:0;
+        }
+
+        ::-webkit-scrollbar { width:6px; }
+        ::-webkit-scrollbar-track { background:#f1f1f1; }
+        ::-webkit-scrollbar-thumb { background:#D4AF37; border-radius:10px; }
+    </style>
+</head>
+<body class="bg-white">
+
+<div id="scroll-bar"></div>
+
+<!-- ══ MODAL ════════════════════════════════════════════════ -->
+<div id="gallery-modal" class="fixed inset-0 bg-slate-900/90 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl overflow-y-auto relative shadow-2xl">
+        <div class="sticky top-0 bg-white/95 backdrop-blur-sm z-10 px-8 pt-7 pb-5 border-b border-gold-100 flex items-center justify-between">
+            <div>
+                <span id="modal-cat" class="text-gold-500 font-bold tracking-[0.3em] text-xs uppercase"></span>
+                <h2 id="modal-title" class="text-3xl font-serif text-slate-900 mt-1 italic"></h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="modal-count" class="text-xs text-slate-400 font-semibold tracking-widest hidden md:block"></span>
+                <button onclick="closeGallery()" class="text-slate-400 hover:text-gold-500 transition-colors">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="p-8">
+            <div class="modal-cover-wrap mb-2 shadow-xl group">
+                <img id="modal-cover" src="" alt="Portada">
+                <div class="cover-caption">
+                    <span class="h-px w-8 bg-gold-500 block mb-3"></span>
+                    <p class="text-white font-serif italic text-2xl" id="modal-cover-label"></p>
+                    <p id="modal-cover-desc" class="text-white/60 text-sm mt-1 font-light"></p>
+                </div>
+            </div>
+            <div class="divider-gold"><span></span><i>✦</i><span></span></div>
+            <div id="modal-grid" class="masonry-grid"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ LIGHTBOX ═════════════════════════════════════════════ -->
+<div id="lightbox">
+    <button onclick="closeLightbox()" class="absolute top-5 right-5 text-white/50 hover:text-gold-500 transition-colors z-10">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+    </button>
+    <button id="lb-prev" class="lb-nav" onclick="lbNav(-1)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+    </button>
+    <img id="lightbox-img" src="" alt="">
+    <button id="lb-next" class="lb-nav" onclick="lbNav(1)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+    </button>
+    <div id="lb-counter"></div>
+</div>
+
+<!-- ══ NAVBAR ═══════════════════════════════════════════════ -->
+<nav class="fixed w-full z-50 bg-white/80 backdrop-blur-md border-b border-gold-100">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
+        <a href="#" class="flex items-center gap-4 group">
+            <div class="logo-circle shadow-lg shadow-gold-100 transition-transform group-hover:rotate-[360deg] duration-1000">
+                <img src="logo.jpeg" alt="Logo Inside Bethel">
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-widest text-slate-900 leading-none">INSIDE</h1>
+                <span class="text-sm font-bold text-gold-500 tracking-[0.3em]">BETHEL</span>
+            </div>
+        </a>
+        <ul class="hidden md:flex space-x-8 text-xs font-bold uppercase tracking-widest text-slate-500">
+            <li><a href="#" class="hover:text-gold-500 transition-colors">Inicio</a></li>
+            <li><a href="#articulos" class="hover:text-gold-500 transition-colors">Ediciones</a></li>
+            <li><a href="#calendario" class="hover:text-gold-500 transition-colors">Calendario</a></li>
+            <li><a href="#equipo" class="hover:text-gold-500 transition-colors">Equipo</a></li>
+            <li><a href="#contacto" class="hover:text-gold-500 transition-colors">Contacto</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- ══ HERO ═════════════════════════════════════════════════ -->
+<header class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden bg-gold-50">
+    <div class="absolute top-0 right-0 w-1/3 h-full bg-white skew-x-12 translate-x-20 hidden lg:block"></div>
+    <div class="edition-stamp">
+        <span class="text-gold-600 text-xs font-bold tracking-widest uppercase">ED.</span>
+        <span class="text-gold-500 text-3xl font-serif font-bold leading-none">01</span>
+        <span class="text-gold-600 text-[9px] font-bold tracking-widest uppercase">2026</span>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10 grid grid-cols-1 md:grid-cols-2 items-center gap-12 lg:gap-24">
+        <div class="text-left">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="h-px w-12 bg-gold-500"></span>
+                <span class="text-gold-600 text-xs font-bold tracking-[0.4em] uppercase">Revista Escolar 2026</span>
+            </div>
+            <h2 class="hero-anim text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif text-slate-900 mb-6 leading-tight">
+                Pureza & <br><span class="text-gold-500 italic">Excelencia.</span>
+            </h2>
+            <p class="hero-anim text-lg text-slate-500 mb-10 max-w-md font-light leading-relaxed">
+                La crónica escolar de Bethel. Una mirada sofisticada a los logros de nuestra comunidad informática.
+            </p>
+            <div class="hero-anim flex items-center gap-6">
+                <a href="#articulos" class="inline-block border-2 border-gold-500 text-gold-600 font-bold py-4 px-10 rounded-full hover:bg-gold-500 hover:text-white transition-all duration-500 tracking-widest text-sm uppercase">
+                    Ver Álbumes
+                </a>
+                <a href="#equipo" class="text-xs text-slate-400 hover:text-gold-500 transition-colors font-bold tracking-widest uppercase">Conocer Equipo →</a>
+            </div>
+        </div>
+        <div class="hidden md:block hero-anim perspective-container" id="logo-trigger">
+            <img src="logo.jpeg" id="logo-3d" class="logo-3d-move rounded-3xl shadow-2xl w-full object-cover" alt="Logo Revista Bethel">
+        </div>
+    </div>
+</header>
+
+<!-- ══ ÁLBUMES CON TABS ══════════════════════════════════════ -->
+<section id="articulos" class="py-32">
+    <div class="max-w-7xl mx-auto px-6">
+
+        <div class="mb-16 text-center gs-reveal">
+            <span class="text-gold-500 font-bold tracking-[0.5em] text-sm uppercase">Ediciones 2026</span>
+            <h3 class="text-4xl md:text-5xl font-serif text-slate-900 mt-4 mb-3">Álbumes Escolares</h3>
+            <p class="text-slate-400 text-sm font-light max-w-md mx-auto">Selecciona una categoría y haz clic en cualquier álbum para ver las fotografías</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap justify-center gap-3 mb-14 gs-reveal">
+            <button class="tab-btn active" onclick="switchTab('ferias',this)">🏆 Ferias</button>
+            <button class="tab-btn"        onclick="switchTab('cultura',this)">📚 Cultura & Eventos</button>
+            <button class="tab-btn"        onclick="switchTab('deportes',this)">⚽ Deportes</button>
+        </div>
+
+        <!-- Panel Ferias -->
+        <div id="panel-ferias" class="section-panel active gs-reveal">
+            <div class="flex items-center gap-4 mb-8">
+                <span class="h-px w-8 bg-gold-500"></span>
+                <p class="text-gold-600 text-xs font-bold uppercase tracking-widest">Ferias Escolares</p>
+                <span class="h-px flex-1 bg-gold-100"></span>
+                <span class="text-slate-400 text-xs" id="count-ferias"></span>
+            </div>
+            <div class="album-grid" id="grid-ferias"></div>
+        </div>
+
+        <!-- Panel Cultura -->
+        <div id="panel-cultura" class="section-panel gs-reveal">
+            <div class="flex items-center gap-4 mb-8">
+                <span class="h-px w-8 bg-gold-500"></span>
+                <p class="text-gold-600 text-xs font-bold uppercase tracking-widest">Cultura & Eventos</p>
+                <span class="h-px flex-1 bg-gold-100"></span>
+                <span class="text-slate-400 text-xs" id="count-cultura"></span>
+            </div>
+            <div class="album-grid" id="grid-cultura"></div>
+        </div>
+
+        <!-- Panel Deportes -->
+        <div id="panel-deportes" class="section-panel gs-reveal">
+            <div class="flex items-center gap-4 mb-8">
+                <span class="h-px w-8 bg-gold-500"></span>
+                <p class="text-gold-600 text-xs font-bold uppercase tracking-widest">Deportes 2026</p>
+                <span class="h-px flex-1 bg-gold-100"></span>
+                <span class="text-slate-400 text-xs" id="count-deportes"></span>
+            </div>
+            <div class="album-grid" id="grid-deportes"></div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══ CALENDARIO ESCOLAR ════════════════════════════════════ -->
+<section id="calendario" class="py-28 bg-gold-50/40 relative overflow-hidden">
+    <!-- Decoración de fondo -->
+    <div class="absolute top-0 right-0 w-96 h-96 bg-gold-100/30 rounded-full translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-64 h-64 bg-gold-100/20 rounded-full -translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+
+        <!-- Encabezado -->
+        <div class="mb-16 text-center gs-reveal">
+            <span class="text-gold-500 font-bold tracking-[0.5em] text-sm uppercase">Año Lectivo 2026</span>
+            <h3 class="text-4xl md:text-5xl font-serif text-slate-900 mt-4 mb-3">Calendario Escolar</h3>
+            <p class="text-slate-400 text-sm font-light max-w-md mx-auto">Actividades, eventos y fechas importantes de la comunidad Bethel</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-10">
+
+            <!-- ── Calendario visual ── -->
+            <div class="lg:col-span-3 gs-reveal">
+                <div class="bg-white rounded-2xl border border-gold-100 shadow-sm p-6 md:p-8">
+
+                    <!-- Cabecera mes + navegación -->
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="cal-month-nav">
+                            <button class="cal-nav-btn" onclick="calNav(-1)" aria-label="Mes anterior">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                                </svg>
+                            </button>
+                            <div>
+                                <h4 id="cal-month-label" class="text-2xl font-serif text-slate-900 italic leading-none"></h4>
+                                <span id="cal-year-label" class="text-gold-600 text-xs font-bold tracking-widest uppercase"></span>
+                            </div>
+                        </div>
+                        <button class="cal-nav-btn" onclick="calNav(1)" aria-label="Mes siguiente">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Días de la semana -->
+                    <div class="cal-grid mb-1">
+                        <div class="cal-day-header">Dom</div>
+                        <div class="cal-day-header">Lun</div>
+                        <div class="cal-day-header">Mar</div>
+                        <div class="cal-day-header">Mié</div>
+                        <div class="cal-day-header">Jue</div>
+                        <div class="cal-day-header">Vie</div>
+                        <div class="cal-day-header">Sáb</div>
+                    </div>
+
+                    <!-- Celdas del mes -->
+                    <div class="cal-grid" id="cal-days"></div>
+
+                    <!-- Leyenda -->
+                    <div class="mt-6 pt-5 border-t border-gold-100 flex flex-wrap gap-4">
+                        <div class="flex items-center gap-2">
+                            <span class="cal-legend-dot bg-gold-500"></span>
+                            <span class="text-xs text-slate-500 font-medium">Evento escolar</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="cal-legend-dot bg-slate-900"></span>
+                            <span class="text-xs text-slate-500 font-medium">Hoy</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-10 h-px bg-gold-300"></span>
+                            <span class="text-xs text-slate-500 font-medium">Día hábil</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Lista de eventos del mes ── -->
+            <div class="lg:col-span-2 gs-reveal flex flex-col gap-4">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="h-px w-8 bg-gold-500"></span>
+                    <h4 id="cal-events-heading" class="text-gold-600 text-xs font-bold uppercase tracking-widest"></h4>
+                </div>
+                <div id="cal-events-list" class="flex flex-col gap-3"></div>
+
+                <!-- Próximos eventos (todos) -->
+                <div class="mt-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="h-px w-8 bg-gold-500"></span>
+                        <h4 class="text-gold-600 text-xs font-bold uppercase tracking-widest">Próximos eventos</h4>
+                    </div>
+                    <div id="cal-upcoming" class="flex flex-col gap-3"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══ EQUIPO EDITORIAL ══════════════════════════════════════ -->
+<section id="equipo" class="py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="mb-20 text-center gs-reveal">
+            <span class="text-gold-500 font-bold tracking-[0.5em] text-sm uppercase">Detrás de la Revista</span>
+            <h3 class="text-4xl md:text-5xl font-serif text-slate-900 mt-4">Equipo Editorial</h3>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="team-card gs-reveal">
+                <div class="h-48 bg-gradient-to-br from-gold-100 to-gold-50 flex items-center justify-center text-6xl font-serif text-gold-500/30 select-none">L</div>
+                <div class="p-5">
+                    <h5 class="font-bold text-slate-900 text-sm tracking-wide">Linda Brooks</h5>
+                    <p class="text-gold-600 text-xs font-semibold tracking-widest uppercase mt-1">Editora Jefe</p>
+                    <p class="text-slate-400 text-xs mt-2 font-light">Coordinación general y dirección creativa.</p>
+                </div>
+            </div>
+            <div class="team-card gs-reveal">
+                <div class="h-48 bg-gradient-to-br from-slate-100 to-slate-50 flex items-center justify-center text-6xl font-serif text-slate-300 select-none">G</div>
+                <div class="p-5">
+                    <h5 class="font-bold text-slate-900 text-sm tracking-wide">Gabriel Pavon</h5>
+                    <p class="text-gold-600 text-xs font-semibold tracking-widest uppercase mt-1">Fotografía</p>
+                    <p class="text-slate-400 text-xs mt-2 font-light">Captura de momentos únicos en cada evento.</p>
+                </div>
+            </div>
+            <div class="team-card gs-reveal">
+                <div class="h-48 bg-gradient-to-br from-gold-100 to-gold-50 flex items-center justify-center text-6xl font-serif text-gold-500/30 select-none">Y</div>
+                <div class="p-5">
+                    <h5 class="font-bold text-slate-900 text-sm tracking-wide">Yajayra Moncada</h5>
+                    <p class="text-gold-600 text-xs font-semibold tracking-widest uppercase mt-1">Redacción</p>
+                    <p class="text-slate-400 text-xs mt-2 font-light">Crónicas y artículos de la vida escolar.</p>
+                </div>
+            </div>
+            <div class="team-card gs-reveal">
+                <div class="h-48 bg-gradient-to-br from-slate-100 to-slate-50 flex items-center justify-center text-6xl font-serif text-slate-300 select-none">R</div>
+                <div class="p-5">
+                    <h5 class="font-bold text-slate-900 text-sm tracking-wide">Ronald Matute</h5>
+                    <p class="text-gold-600 text-xs font-semibold tracking-widest uppercase mt-1">Diseño Web</p>
+                    <p class="text-slate-400 text-xs mt-2 font-light">Desarrollo y diseño de la revista digital.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ CONTACTO ══════════════════════════════════════════════ -->
+<section id="contacto" class="py-24 bg-gold-50/40 relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-64 h-64 bg-gold-50 rounded-full -translate-x-1/2 -translate-y-1/2 opacity-50"></div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+            <div class="gs-reveal">
+                <span class="text-gold-500 font-bold tracking-[0.3em] text-xs uppercase">Contáctanos</span>
+                <h3 class="text-4xl md:text-5xl font-serif text-slate-900 mt-4 mb-8">
+                    Estamos para <br><span class="italic text-gold-500">escucharte.</span>
+                </h3>
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-12 h-12 rounded-full bg-gold-50 flex items-center justify-center text-gold-600 flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest">Email</p>
+                        <p class="text-slate-900 font-semibold">contacto@revistabethel.com</p>
+                    </div>
+                </div>
+            </div>
+            <div class="gs-reveal bg-white p-8 md:p-12 rounded-2xl border border-gold-100 shadow-sm">
+                <form action="#" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <input type="text" placeholder="Nombre" class="bg-gold-50/30 border border-gold-100 rounded-lg py-3 px-4 text-sm focus:ring-2 focus:ring-gold-500/20 outline-none w-full transition font-light">
+                        <input type="email" placeholder="Email" class="bg-gold-50/30 border border-gold-100 rounded-lg py-3 px-4 text-sm focus:ring-2 focus:ring-gold-500/20 outline-none w-full transition font-light">
+                    </div>
+                    <textarea placeholder="Tu mensaje" rows="4" class="w-full bg-gold-50/30 border border-gold-100 rounded-lg py-3 px-4 text-sm focus:ring-2 focus:ring-gold-500/20 outline-none resize-none transition font-light"></textarea>
+                    <button type="submit" class="w-full bg-slate-900 text-white font-bold py-4 rounded-lg hover:bg-gold-600 transition-all duration-300 uppercase text-xs tracking-widest">
+                        Enviar Mensaje
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════ -->
+<footer class="bg-slate-900 text-white py-20 text-center">
+    <div class="flex items-center justify-center gap-4 mb-6">
+        <span class="h-px w-16 bg-gold-500/30"></span>
+        <span class="text-gold-500 text-lg">✦</span>
+        <span class="h-px w-16 bg-gold-500/30"></span>
+    </div>
+    <h2 class="text-3xl font-serif mb-3">REVISTA BETHEL</h2>
+    <p class="text-gold-500 text-xs tracking-[0.4em] mb-6 uppercase">Excelencia en Informática</p>
+    <p class="text-slate-500 text-xs">&copy; 2026 INSIDE BETHEL — Todos los derechos reservados a Informática.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ════════════════════════════════════════════════════════════
+//  DATOS ÁLBUMES
+// ════════════════════════════════════════════════════════════
+const DATA = {
+    ferias: [
+        { key:'feria-sociales e ingles',     title:'Feria de Sociales e Ingles',          cover:'img/ferias/feria1/portada.png',  desc:'Proyectos científicos del dpto. de informática',    photos: makePhotos('img/ferias/feria1/',10)  },
+        { key:'feria-tecnologia',   title:'Feria de Tecnología',        cover:'img/ferias/feria2/portada.jpg',  desc:'Innovación tecnológica estudiantil',                photos: makePhotos('img/ferias/feria2/',10)  },
+        { key:'feria-robotica',     title:'Feria de Robótica',          cover:'img/ferias/feria3/portada.jpg',  desc:'Robots diseñados por nuestros estudiantes',         photos: makePhotos('img/ferias/feria3/',10)  },
+        { key:'feria-matematicas',  title:'Olimpiada de Matemáticas',   cover:'img/ferias/feria4/portada.jpg',  desc:'Competencia académica de alto nivel',               photos: makePhotos('img/ferias/feria4/',10)  },
+        { key:'feria-programacion', title:'Feria de Programación',      cover:'img/ferias/feria5/portada.jpg',  desc:'Apps y software creados por los estudiantes',       photos: makePhotos('img/ferias/feria5/',10)  },
+        { key:'feria-redes',        title:'Feria de Redes',             cover:'img/ferias/feria6/portada.jpg',  desc:'Infraestructura y conectividad escolar',            photos: makePhotos('img/ferias/feria6/',10)  },
+        { key:'feria-diseno',       title:'Feria de Diseño Digital',    cover:'img/ferias/feria7/portada.jpg',  desc:'Creatividad y diseño gráfico estudiantil',          photos: makePhotos('img/ferias/feria7/',10)  },
+        { key:'feria-innovacion',   title:'Feria de Innovación',        cover:'img/ferias/feria8/portada.jpg',  desc:'Ideas que transforman el futuro',                   photos: makePhotos('img/ferias/feria8/',10)  },
+    ],
+    cultura: [
+        { key:'biblioteca',   title:'Mañana Cultural',       cover:'img/cultura/evento1/portada.jpg', desc:'Un santuario digital de conocimiento',       photos: makePhotos('img/cultura/evento1/',10) },
+        { key:'dia-garifuna', title:'Elección a la Señorita Garifuna', cover:'img/cultura/evento2/portada.png', desc:'Celebrando la literatura en el colegio',     photos: makePhotos('img/cultura/evento2/',10) },
+        { key:'dia0-ame',     title:'Celebración del Día de las Américas', cover:'img/cultura/evento3/portada.png', desc:'Talento artístico de nuestra comunidad',     photos: makePhotos('img/cultura/evento3/',10) },
+        { key:'eleccioness',  title:'Elecciones Del Gobierno Estudiantil',       cover:'img/cultura/evento4/portada.jpeg', desc:'Actuaciones y obras estudiantiles',          photos: makePhotos('img/cultura/evento4/',10) },
+        { key:'Excelencia',   title:'Excelencia Academica',        cover:'img/cultura/evento5/portada.jpeg', desc:'Voces y melodías de Bethel',                 photos: makePhotos('img/cultura/evento5/',10) },
+        { key:'graduacion',   title:'Ceremonia de Graduación',  cover:'img/cultura/evento6/portada.jpg', desc:'Un logro que se celebra juntos',             photos: makePhotos('img/cultura/evento6/',10) },
+        { key:'dia-padre',    title:'Día del Padre',            cover:'img/cultura/evento7/portada.png', desc:'Homenaje a nuestras madres',                 photos: makePhotos('img/cultura/evento7/',10) },
+        { key:'convivencia',  title:'Convivencia Escolar',      cover:'img/cultura/evento8/portada.jpg', desc:'Unidad y comunidad Bethel 2026',             photos: makePhotos('img/cultura/evento8/',10) },
+    ],
+    deportes: [
+        { key:'Futbol',  title:'Torneo de Fútbol',   cover:'img/deportes/dep1/portada.png', desc:'Nuestros atletas alcanzan el oro',     photos: makePhotos('img/deportes/dep1/',10) },
+        { key:'futbol',    title:'Torneo de Fútbol', cover:'img/deportes/dep2/portada.png', desc:'Goles y pasión en la cancha',          photos: makePhotos('img/deportes/dep2/',10) },
+        { key:'Futbol2',   title:'Torneo de Fútbol', cover:'img/deportes/dep3/portada.png', desc:'Altura y precisión estudiantil',       photos: makePhotos('img/deportes/dep3/',6) },
+    ]
+};
+
+function makePhotos(base, n) {
+    return Array.from({length:n}, (_,i) => `${base}${i+1}.jpeg`);
+}
+
+// ════════════════════════════════════════════════════════════
+//  DATOS CALENDARIO
+//  ► Cambia o agrega eventos aquí. Formato: { date:'YYYY-MM-DD', title:'...', desc:'...', icon:'...' }
+// ════════════════════════════════════════════════════════════
+const EVENTOS = [
+    // ── MARZO ──
+    { date:'2026-03-03', title:'Día Int. de la Discalculia / Día Mundial de la Audición', desc:'Lic. Julio Luis Quan · Lic. Luis Carlos Pacheco', icon:'🧠' },
+    { date:'2026-03-02', title:'Actualización Mural de Transparencia',                    desc:'Orientación, Consejería, Sub Dirección',           icon:'📋' },
+    { date:'2026-03-06', title:'Escuela para Padres (Tercer Ciclo Básico)',               desc:'Sub Dirección, Depto. de Orientación · Lic. Víctor Carranza', icon:'👨‍👩‍👧' },
+    { date:'2026-03-09', title:'Celebración de la Semana del Deporte',                   desc:'Depto. de Educación Física (09–13 marzo)',          icon:'🏃' },
+    { date:'2026-03-13', title:'Celebración del Día del Deportista',                     desc:'14 de marzo · Lic. William Ramos, Lic. Melvin Martínez · Depto. Secretaría', icon:'🏅' },
+    { date:'2026-03-13', title:'Entrega de Informe de Actividades / Parte Mensual',      desc:'Depto. Secretaría',                                icon:'📄' },
+    { date:'2026-03-14', title:'Inicio actividades TES – Proyectos Específicos (SEDUC)', desc:'Docentes TES',                                     icon:'📐' },
+    { date:'2026-03-16', title:'Decoración Celebración Día del Padre',                   desc:'Lic. Cesar Amaya, Licda. Raquel Palma, Lic. Víctor Carranza, Licda. Sonia Martínez (16–20 marzo)', icon:'🎨' },
+    { date:'2026-03-19', title:'Celebración del Día del Padre (Elaboración de Mural)',   desc:'Lic. Yordi Erazo',                                 icon:'🖼️' },
+    { date:'2026-03-20', title:'Día Int. del Síndrome de Down',                          desc:'Licda. Pamela Castro',                             icon:'💛' },
+    { date:'2026-03-20', title:'Programa de Celebración del Día del Padre (6–8 pm)',     desc:'Personal Administrativo, Docentes, Asesores, Alumnos TES, Bethel Drums & Bugle Corps', icon:'🎺' },
+    { date:'2026-03-21', title:'Celebración Día del Padre a Docentes',                  desc:'Dirección / Subdirección',                         icon:'👔' },
+    { date:'2026-03-23', title:'Celebración Día Mundial del Agua y Los Bosques',         desc:'Docentes de Ciencias Naturales · Lic. Melvin Martínez, Lic. Pedro Baca', icon:'🌊' },
+    { date:'2026-03-23', title:'II Acompañamiento Docente / Evaluación Materia Retrasada / Juegos Tradicionales', desc:'Subdirección / Equipo de Supervisión · Docentes (23–27 marzo)', icon:'📊' },
+    { date:'2026-03-30', title:'Semana Santa',                                           desc:'Asueto todo el personal (30–31 marzo)',             icon:'✝️' },
+
+    // ── ABRIL ──
+    { date:'2026-04-01', title:'Semana Santa',                                           desc:'Asueto todo el personal (01–04 abril)',             icon:'✝️' },
+    { date:'2026-04-02', title:'Día Mundial de la Concienciación sobre el Autismo',      desc:'Doña Wendy Oliva',                                  icon:'🧩' },
+    { date:'2026-04-10', title:'Escuela para Padres (Bach. en Ciencias y Humanidades)',  desc:'Licda. Raquel Palma',                               icon:'👨‍👩‍👧' },
+    { date:'2026-04-07', title:'Inicio de Exámenes 1er Parcial',                         desc:'Todo el Personal / Alumnado – Presencial (07–13 abril). Mes de abril cancelado.', icon:'✏️' },
+    { date:'2026-04-07', title:'Día Mundial de la Salud',                                desc:'Docentes Ciencias Naturales · Licda. Raquel Palma', icon:'❤️' },
+    { date:'2026-04-13', title:'Organización de actividades Día de las Américas (lunes cívico)', desc:'Docentes Área de Sociales, Estudiantes',    icon:'🌎' },
+    { date:'2026-04-14', title:'Día de las Américas',                                   desc:'Asueto (Se celebrará el día 13)',                    icon:'🌍' },
+    { date:'2026-04-15', title:'Día de la Etnia Negra Hondureña / Elección Srta. Garífuna / Día de las Américas', desc:'Licda. Sintya Lacayo, Lic. Víctor Carranza (Se celebrará el día 15)', icon:'🎭' },
+    { date:'2026-04-15', title:'Entrega de Informe de Actividades / Inicio II Parcial',  desc:'MSc. Raúl Padilla, Licda. Selmi Hernández, Licda. Sonia Martínez · Depto. Secretaría', icon:'📄' },
+    { date:'2026-04-17', title:'Clases de reforzamiento, reposición y nivelación (15–17)', desc:'Personal Docente / Alumnado / Secretaría · Comisión de Supervisión', icon:'📚' },
+    { date:'2026-04-17', title:'Entrega de Planificación y Jornalización II Parcial',    desc:'Sub Dirección / Coord. Académica',                  icon:'📋' },
+    { date:'2026-04-20', title:'Organización y Elección del Gobierno Estudiantil 2026',  desc:'Sub Dirección / Depto. de Orientación · Directivas de Curso (20–24 abril)', icon:'🗳️' },
+    { date:'2026-04-20', title:'Semana del Idioma Español (Programación Especial)',      desc:'Lic. Víctor Carranza, Licda. Tomasa Pineda, Docentes Área de Letras', icon:'📖' },
+    { date:'2026-04-22', title:'Día Mundial de la Tierra / Jornada de Limpieza y Reforestación', desc:'MSc. Marvin Padilla · Todo el Personal / Alumnos seleccionados', icon:'🌳' },
+    { date:'2026-04-23', title:'Elaboración Mural Día del Idioma Español',               desc:'Licda. Mayra Orellana',                             icon:'🖼️' },
+    { date:'2026-04-24', title:'Entrega de Calificaciones I Parcial / Día de la Solidaridad con personas con discapacidad', desc:'Personal Docente / Secretaría · Licda. Otilia Cerritos', icon:'📊' },
+    { date:'2026-04-26', title:'Día de la Secretaria',                                   desc:'Depto. Secretaría / Dirección',                     icon:'👩‍💼' },
+    { date:'2026-04-27', title:'Semana de la Inclusión / Desarrollo de Juegos Tradicionales', desc:'Depto. de Orientación / Depto. Educación Física (27–30 abril)', icon:'🤝' },
+
+    // ── MAYO ──
+    { date:'2026-05-01', title:'Día Internacional del Trabajo',                          desc:'Feriado – Todo el Personal / Alumnado',             icon:'🛠️' },
+    { date:'2026-05-03', title:'Día de la Convención de los Derechos Humanos con Discapacidad (Elaborar Mural)', desc:'Licda. Anaid Rodríguez',    icon:'♿' },
+    { date:'2026-05-04', title:'Celebración Especial Día Int. del Trabajador (vestimenta ocupaciones)', desc:'Sub Dirección (Ropa de Color)',      icon:'👷' },
+    { date:'2026-05-04', title:'Decoración Día de la Madre',                             desc:'Coord. Karla Medina · Lic. Julio Quan, Licda. Mayra Orellana y equipo docente (04–07 mayo)', icon:'🌸' },
+    { date:'2026-05-08', title:'Escuela para Padres (BTP. Administración de Empresas)',  desc:'Lic. William Ramos',                                icon:'👨‍👩‍👧' },
+    { date:'2026-05-08', title:'Programa Día de la Madre',                               desc:'Coordina: Licda. Pamela Castro · Lic. Yordi Erazo, Licda. Otilia Cerritos', icon:'💐' },
+    { date:'2026-05-09', title:'Celebración Día de la Madre (Personal Docente)',         desc:'Dirección',                                         icon:'💐' },
+    { date:'2026-05-11', title:'III Acompañamiento Docente',                             desc:'Subdirección / Comité de Supervisión (11–15 mayo)', icon:'📊' },
+    { date:'2026-05-15', title:'Feriado Local Día de San Isidro / Informe de Actividades / Día Int. de la Familia', desc:'Depto. de Secretaría / Dirección · Ps. Karla Patricia Medina', icon:'🏡' },
+    { date:'2026-05-17', title:'Celebración Día del Contador / Día Int. de la Neurofibromatosis (Se celebrará el 18)', desc:'Licda. Pamela Elizabeth Castro Castillo · Lic. José Pedro Baca', icon:'🧮' },
+    { date:'2026-05-18', title:'Entrega de Informe de Proyectos Aprobados del TES 2026', desc:'Docentes TES',                                     icon:'📁' },
+    { date:'2026-05-25', title:'Día del Periodista Hondureño',                           desc:'Licda. Tomasa Pineda, Docentes de Letras',          icon:'📰' },
+    { date:'2026-05-25', title:'Desarrollo de Juegos Tradicionales / Semana de Recursos Naturales / Feria de Ciencias Naturales', desc:'Personal Docente, Estudiantes · Lic. Melvin Martínez · Licda. Raquel Palma / Lic. Pedro Baca (25–29 mayo)', icon:'🔬' },
+    { date:'2026-05-29', title:'Sensibilización ambiental – Día del Árbol Nacional (Programa Especial)', desc:'Área de Ciencias Naturales / Lic. Pedro Baca, Licda. Nicole Gonzales', icon:'🌲' },
+    { date:'2026-05-30', title:'Día Internacional de Esclerosis Múltiple',               desc:'Asesores y Alumnos TES',                            icon:'🎗️' },
+
+    // ── JUNIO ──
+    { date:'2026-06-04', title:'Día del Colprosumah',                                    desc:'Colegio Magisterial',                               icon:'🏫' },
+    { date:'2026-06-05', title:'Día Mundial del Medio Ambiente / Escuela para Padres (BTP en Informática)', desc:'Licda. Raquel Palma, Docentes de Ciencias Naturales · Lic. Cesar Amaya, Lic. Julio Quan', icon:'🌿' },
+    { date:'2026-06-07', title:'Día Int. del Síndrome Tourette (Se celebrará el 08)',    desc:'Prof. Rosa Ramona Menocal',                        icon:'🎗️' },
+    { date:'2026-06-08', title:'Semana del Estudiante / Exámenes II Parcial (Último año BTP)', desc:'Gobierno Estudiantil, Sub Dirección · Personal Docente, Alumnado (08–12 junio)', icon:'🎓' },
+    { date:'2026-06-09', title:'Nacimiento José Trinidad Cabañas',                       desc:'Licda. Otilia Cerritos',                            icon:'🏛️' },
+    { date:'2026-06-11', title:'Día del Estudiante',                                     desc:'MSc. Raúl Padilla, Dirección',                     icon:'🎒' },
+    { date:'2026-06-12', title:'Día Mundial Contra el Trabajo Infantil',                 desc:'Lic. Cesar Amaya',                                  icon:'🚫' },
+    { date:'2026-06-15', title:'Informe de Actividades / Parte Mensual',                 desc:'Depto. de Secretaría, Dirección',                  icon:'📄' },
+    { date:'2026-06-15', title:'IV Acompañamiento Docente / Clases Reforzamiento (Último Año BTP)', desc:'Personal Docente, Alumnado · Subdirección (15–19 junio)', icon:'📊' },
+    { date:'2026-06-17', title:'Día Mundial de la lucha contra La Desertificación y La Sequía', desc:'Licda. Selmi Hernández',                   icon:'🏜️' },
+    { date:'2026-06-22', title:'Exámenes II Parcial (III Ciclo Básico, BTP y BCH) / Desarrollo de Juegos Tradicionales', desc:'Personal Docente, Alumnado · Mes de Junio cancelado (22–26 junio)', icon:'✏️' },
+    { date:'2026-06-26', title:'Entrega de Calificaciones (Último Año) / Día Mundial Contra las Drogas / Día Int. del Sordo-Ciego', desc:'Personal Docente · Lic. Yordi Erazo · Depto. de Orientación', icon:'📊' },
+    { date:'2026-06-29', title:'Día de la Guara Roja y El Venado cola blanca (28 de junio)', desc:'Lic. Luis Pacheco',                           icon:'🦜' },
+    { date:'2026-06-29', title:'Clases de Reforzamiento / Nivelación / Dictado de Notas (II Parcial) Cursos Inferiores', desc:'Personal Docente / Alumnado · Depto. Secretaría (29–30 junio)', icon:'📚' },
+
+    // ── JULIO ──
+    { date:'2026-07-01', title:'Inicio Práctica Profesional (Último año BTP) / Actos Día de la Independencia Absoluta de Centro América', desc:'Coordinadores de Área / Alumnado · MSc. Raúl Padilla, Asesores TES', icon:'🎓' },
+    { date:'2026-07-01', title:'Clases de Reforzamiento (Lineamientos del III Parcial)',  desc:'Personal Docente / Alumnado (01–03 julio)',        icon:'📚' },
+    { date:'2026-07-03', title:'Escuela para Padres (BTP Contaduría y Finanzas)',         desc:'Licda. Pamela Castro',                             icon:'👨‍👩‍👧' },
+    { date:'2026-07-06', title:'Inicio de Clases III Parcial (II Semestre)',              desc:'Todo el Personal Académico / Alumnado',            icon:'📚' },
+    { date:'2026-07-10', title:'Entrega de Calificaciones (I Semestre)',                  desc:'Depto. Secretaría / Personal Docente – Mes de Julio Cancelado', icon:'📊' },
+    { date:'2026-07-11', title:'Mañana Cultural (Celebración Día del Indio)',             desc:'MSc. Raúl Padilla, Docentes de CC SS',             icon:'🪶' },
+    { date:'2026-07-13', title:'Día Internacional del TDAH (Color Naranja)',              desc:'Licda. Sintya Oliva',                              icon:'🧡' },
+    { date:'2026-07-13', title:'Semana de Receso Académico',                             desc:'Todo el Personal Académico / Alumnado (13–17 julio)', icon:'🏖️' },
+];
+
+// ════════════════════════════════════════════════════════════
+//  LÓGICA DEL CALENDARIO
+// ════════════════════════════════════════════════════════════
+const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                   'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+let calYear  = 2026;
+let calMonth = 2; // 2 = marzo (inicio del calendario escolar)
+
+// Índice de eventos por fecha "YYYY-MM-DD"
+function buildEventIndex() {
+    const idx = {};
+    EVENTOS.forEach(ev => {
+        if (!idx[ev.date]) idx[ev.date] = [];
+        idx[ev.date].push(ev);
+    });
+    return idx;
+}
+const EVENT_IDX = buildEventIndex();
+
+function dateKey(y, m, d) {
+    return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+
+function renderCalendar() {
+    const grid    = document.getElementById('cal-days');
+    const mlabel  = document.getElementById('cal-month-label');
+    const ylabel  = document.getElementById('cal-year-label');
+    const evHead  = document.getElementById('cal-events-heading');
+    const evList  = document.getElementById('cal-events-list');
+
+    mlabel.textContent = MONTHS_ES[calMonth];
+    ylabel.textContent = calYear;
+    evHead.textContent = 'Eventos — ' + MONTHS_ES[calMonth];
+
+    const today     = new Date();
+    const todayKey  = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+    const firstDay  = new Date(calYear, calMonth, 1).getDay(); // 0=dom
+    const daysInM   = new Date(calYear, calMonth+1, 0).getDate();
+    const daysInPrev= new Date(calYear, calMonth, 0).getDate();
+
+    grid.innerHTML = '';
+
+    // Días del mes anterior (relleno)
+    for (let i = firstDay - 1; i >= 0; i--) {
+        const d = document.createElement('div');
+        d.className = 'cal-day other-month';
+        d.textContent = daysInPrev - i;
+        grid.appendChild(d);
+    }
+
+    // Días del mes actual
+    for (let day = 1; day <= daysInM; day++) {
+        const key = dateKey(calYear, calMonth, day);
+        const evs = EVENT_IDX[key] || [];
+        const d   = document.createElement('div');
+
+        let cls = 'cal-day';
+        if (key === todayKey) cls += ' today';
+        if (evs.length)       cls += ' has-event';
+        d.className = cls;
+        d.textContent = day;
+
+        if (evs.length && key !== todayKey) {
+            d.onclick = () => highlightEvent(key);
+            d.title   = evs.map(e=>e.title).join(', ');
+        }
+        grid.appendChild(d);
+    }
+
+    // Días del mes siguiente (relleno)
+    const totalCells = grid.children.length;
+    const remaining  = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let i = 1; i <= remaining; i++) {
+        const d = document.createElement('div');
+        d.className = 'cal-day other-month';
+        d.textContent = i;
+        grid.appendChild(d);
+    }
+
+    // Eventos del mes
+    evList.innerHTML = '';
+    const monthEvs = EVENTOS.filter(ev => {
+        const [y,m] = ev.date.split('-').map(Number);
+        return y === calYear && m === calMonth + 1;
+    });
+
+    if (monthEvs.length === 0) {
+        evList.innerHTML = '<p class="text-slate-400 text-sm font-light italic">Sin eventos este mes.</p>';
+    } else {
+        monthEvs.forEach(ev => evList.appendChild(makeEventCard(ev)));
+    }
+
+    renderUpcoming();
+}
+
+function makeEventCard(ev) {
+    const [,, day] = ev.date.split('-');
+    const card = document.createElement('div');
+    card.className = 'cal-event-card';
+    card.innerHTML = `
+        <div class="flex items-start gap-3">
+            <span class="text-2xl leading-none flex-shrink-0">${ev.icon}</span>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-gold-600 text-[10px] font-bold tracking-widest uppercase">${MONTHS_ES[calMonth].slice(0,3).toUpperCase()} ${day}</span>
+                </div>
+                <p class="text-slate-900 font-semibold text-sm leading-snug">${ev.title}</p>
+                <p class="text-slate-400 text-xs font-light mt-1 leading-relaxed">${ev.desc}</p>
+            </div>
+        </div>`;
+    return card;
+}
+
+function renderUpcoming() {
+    const upEl  = document.getElementById('cal-upcoming');
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    const upcoming = EVENTOS
+        .filter(ev => new Date(ev.date) >= today)
+        .sort((a,b) => new Date(a.date) - new Date(b.date))
+        .slice(0, 4);
+
+    upEl.innerHTML = '';
+    if (upcoming.length === 0) {
+        upEl.innerHTML = '<p class="text-slate-400 text-sm font-light italic">No hay próximos eventos.</p>';
+        return;
+    }
+    upcoming.forEach(ev => {
+        const d   = new Date(ev.date + 'T00:00:00');
+        const mon = MONTHS_ES[d.getMonth()].slice(0,3).toUpperCase();
+        const day = String(d.getDate()).padStart(2,'0');
+        const card = document.createElement('div');
+        card.className = 'cal-event-card cursor-pointer';
+        card.onclick   = () => {
+            calYear  = d.getFullYear();
+            calMonth = d.getMonth();
+            renderCalendar();
+            document.getElementById('calendario').scrollIntoView({behavior:'smooth'});
+        };
+        card.innerHTML = `
+            <div class="flex items-start gap-3">
+                <span class="text-2xl leading-none flex-shrink-0">${ev.icon}</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-gold-600 text-[10px] font-bold tracking-widest uppercase">${mon} ${day}, ${d.getFullYear()}</span>
+                    </div>
+                    <p class="text-slate-900 font-semibold text-sm leading-snug">${ev.title}</p>
+                    <p class="text-slate-400 text-xs font-light mt-1">${ev.desc}</p>
+                </div>
+            </div>`;
+        upEl.appendChild(card);
+    });
+}
+
+function highlightEvent(key) {
+    const evList = document.getElementById('cal-events-list');
+    gsap.from(evList, {x:-10, opacity:.5, duration:.3, ease:'power2.out'});
+}
+
+function calNav(dir) {
+    calMonth += dir;
+    if (calMonth > 11) { calMonth = 0;  calYear++; }
+    if (calMonth < 0)  { calMonth = 11; calYear--; }
+    gsap.from('#cal-days', {opacity:0, y:8, duration:.3, ease:'power2.out'});
+    renderCalendar();
+}
+
+// Init calendario
+renderCalendar();
+
+// ════════════════════════════════════════════════════════════
+//  Construir grids de álbumes
+// ════════════════════════════════════════════════════════════
+function buildGrid(cat) {
+    const items   = DATA[cat];
+    const grid    = document.getElementById('grid-'+cat);
+    const counter = document.getElementById('count-'+cat);
+    counter.textContent = items.length + ' álbumes';
+    grid.innerHTML = '';
+
+    items.forEach((album, idx) => {
+        const card = document.createElement('div');
+        card.className = 'album-card' + (idx === 0 ? ' album-featured' : '');
+        card.onclick   = () => openGallery(album);
+
+        const placeholder = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><rect width='400' height='400' fill='%23f9f3d5'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='48' fill='%23D4AF37'>📷</text></svg>`;
+
+        card.innerHTML = `
+            <img src="${album.cover}" alt="${album.title}" loading="lazy" onerror="this.src='${placeholder}'">
+            <div class="album-card-overlay">
+                <p class="album-card-title">${album.title}</p>
+                <div class="album-card-meta">
+                    <span class="album-card-count">${album.photos.length} fotos</span>
+                    <span class="album-card-btn">Ver álbum</span>
+                </div>
+            </div>`;
+        grid.appendChild(card);
+    });
+}
+
+buildGrid('ferias');
+buildGrid('cultura');
+buildGrid('deportes');
+
+// ════════════════════════════════════════════════════════════
+//  Tabs
+// ════════════════════════════════════════════════════════════
+function switchTab(cat, btn) {
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-'+cat).classList.add('active');
+    btn.classList.add('active');
+    gsap.from('#panel-'+cat, { opacity:0, y:20, duration:.4, ease:'power2.out' });
+}
+
+// ════════════════════════════════════════════════════════════
+//  Modal (masonry)
+// ════════════════════════════════════════════════════════════
+let currentPhotos = [], currentLbIdx = 0;
+
+function openGallery(album) {
+    currentPhotos = album.photos;
+    document.getElementById('modal-cat').textContent         = album.key;
+    document.getElementById('modal-title').textContent       = album.title;
+    document.getElementById('modal-cover').src               = album.cover;
+    document.getElementById('modal-cover-label').textContent = album.title;
+    document.getElementById('modal-cover-desc').textContent  = album.desc;
+    document.getElementById('modal-count').textContent       = album.photos.length + ' fotografías';
+
+    const grid = document.getElementById('modal-grid');
+    grid.innerHTML = '';
+    album.photos.forEach((src, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'masonry-item';
+        wrap.onclick   = () => openLightbox(i);
+        const img = document.createElement('img');
+        img.src = src; img.alt = 'Foto '+(i+1); img.loading='lazy';
+        wrap.appendChild(img);
+        grid.appendChild(wrap);
+    });
+
+    const modal = document.getElementById('gallery-modal');
+    modal.style.display = 'flex';
+    gsap.fromTo(modal, {opacity:0,y:20},{opacity:1,y:0,duration:.4,ease:'power2.out'});
+    document.body.style.overflow = 'hidden';
+}
+
+function closeGallery() {
+    const modal = document.getElementById('gallery-modal');
+    gsap.to(modal, {opacity:0,y:10,duration:.3,onComplete:()=>{ modal.style.display='none'; document.body.style.overflow='auto'; }});
+}
+
+// ════════════════════════════════════════════════════════════
+//  Lightbox
+// ════════════════════════════════════════════════════════════
+function openLightbox(idx) {
+    currentLbIdx = idx;
+    document.getElementById('lightbox-img').src = currentPhotos[idx];
+    updateLbCounter();
+    const lb = document.getElementById('lightbox');
+    lb.classList.add('open');
+    gsap.fromTo(lb,{opacity:0},{opacity:1,duration:.25});
+}
+function closeLightbox() {
+    const lb = document.getElementById('lightbox');
+    gsap.to(lb,{opacity:0,duration:.2,onComplete:()=>lb.classList.remove('open')});
+}
+function lbNav(dir) {
+    currentLbIdx = (currentLbIdx + dir + currentPhotos.length) % currentPhotos.length;
+    const img = document.getElementById('lightbox-img');
+    gsap.to(img,{opacity:0,x:dir*-30,duration:.15,onComplete:()=>{
+        img.src = currentPhotos[currentLbIdx];
+        updateLbCounter();
+        gsap.fromTo(img,{opacity:0,x:dir*30},{opacity:1,x:0,duration:.2});
+    }});
+}
+function updateLbCounter() {
+    document.getElementById('lb-counter').textContent = (currentLbIdx+1)+' / '+currentPhotos.length;
+}
+document.addEventListener('keydown', e => {
+    if(e.key==='Escape')     { closeLightbox(); closeGallery(); }
+    if(e.key==='ArrowRight') lbNav(1);
+    if(e.key==='ArrowLeft')  lbNav(-1);
+});
+
+// ════════════════════════════════════════════════════════════
+//  Logo 3D + scroll progress + animaciones
+// ════════════════════════════════════════════════════════════
+const logo3d = document.getElementById('logo-3d');
+const trig   = document.getElementById('logo-trigger');
+if (logo3d && trig) {
+    trig.addEventListener('mousemove', e => {
+        const {left,top,width,height} = trig.getBoundingClientRect();
+        const x=(e.clientX-left)/width-.5, y=(e.clientY-top)/height-.5;
+        gsap.to(logo3d,{duration:.5,rotationY:x*20,rotationX:-y*20,ease:'power2.out',transformPerspective:1000});
+    });
+    trig.addEventListener('mouseleave',()=>gsap.to(logo3d,{duration:1.2,rotationY:0,rotationX:0,ease:'elastic.out(1,.3)'}));
+}
+
+const sb = document.getElementById('scroll-bar');
+window.addEventListener('scroll',()=>{ sb.style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'; });
+
+gsap.utils.toArray('.gs-reveal').forEach(el=>{
+    gsap.from(el,{scrollTrigger:{trigger:el,start:'top 90%'},y:40,opacity:0,duration:1,ease:'power2.out'});
+});
+gsap.from('.hero-anim',{y:50,opacity:0,duration:1.2,stagger:.2,ease:'power3.out'});
+</script>
+</body>
+</html>
